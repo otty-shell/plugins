@@ -10,8 +10,8 @@ changes: new code is a new version, and it is read again.
 
 ## Add a plugin or a version
 
-Open a pull request that changes only `plugins/<id>.toml`, where `<id>`
-is the `id` of the plugin's `otty-plugin.toml`. For a new plugin:
+Open a pull request that changes only `plugins/<id>.toml` files, where
+`<id>` is the `id` of the plugin's `otty-plugin.toml`; usually one. For a new plugin:
 
 ```toml
 name = "Example"
@@ -29,7 +29,7 @@ builds the files.
 
 The check refuses the pull request unless:
 
-- only that one file changed;
+- only files `plugins/<id>.toml` changed, and none was removed;
 - every listed version stays as it was, except that `yanked` or `blocked`
   may be added (by the OTTY team);
 - a new version is greater than every listed one, with no pre-release;
