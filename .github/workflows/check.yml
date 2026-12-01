@@ -1,5 +1,5 @@
-# Checks a pull request. An author's pull request changes exactly one
-# plugins/<id>.toml: the change must keep every listed version as it is,
+# Checks a pull request. A pull request that changes plugins changes only
+# plugins/<id>.toml files: each change must keep every listed version as it is,
 # and every new version must build from its commit with a manifest that
 # matches the entry. The summary of the run gives the reviewer the code
 # diff and the crates that changed in Cargo.lock.
@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Find the changed plugin
+      - name: Find the changed plugins
         id: changed
         env:
           BASE: ${{ github.base_ref }}
@@ -37,50 +37,59 @@ jobs:
           plugins="$(grep '^plugins/' <<< "$changed" || true)"
           if [ -z "$plugins" ]; then
             echo "No plugin changed: the owner reviews this change by hand."
-            echo "id=" >> "$GITHUB_OUTPUT"
+            echo "any=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "$(wc -l <<< "$changed")" -ne 1 ]; then
-            echo "A pull request that changes a plugin changes only plugins/<id>.toml, and only one." >&2
+          if [ "$plugins" != "$changed" ]; then
+            echo "A pull request that changes plugins changes only plugins/<id>.toml files." >&2
             exit 1
           fi
-          if ! [[ "$plugins" =~ ^plugins/[a-z0-9][a-z0-9-]*\.toml$ ]]; then
-            echo "$plugins is not plugins/<id>.toml" >&2
-            exit 1
-          fi
-          id="$(basename "$plugins" .toml)"
-          echo "id=$id" >> "$GITHUB_OUTPUT"
+          while read -r path; do
+            if ! [[ "$path" =~ ^plugins/[a-z0-9][a-z0-9-]*\.toml$ ]]; then
+              echo "$path is not plugins/<id>.toml" >&2
+              exit 1
+            fi
+            if [ ! -f "$path" ]; then
+              echo "$path can not be removed: a listed plugin stays listed." >&2
+              exit 1
+            fi
+            basename "$path" .toml
+          done <<< "$plugins" > "$RUNNER_TEMP/ids"
+          echo "any=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.changed.outputs.id != ''
+        if: steps.changed.outputs.any == 'true'
         id: tool
         with:
           path: ~/.cargo/bin/otty-plugin-registry
           key: otty-plugin-registry-${{ env.OTTY_REV }}
 
       - name: Install otty-plugin-registry
-        if: steps.changed.outputs.id != '' && steps.tool.outputs.cache-hit != 'true'
+        if: steps.changed.outputs.any == 'true' && steps.tool.outputs.cache-hit != 'true'
         run: scripts/install-tool.sh
 
-      - name: Check the change
-        if: steps.changed.outputs.id != ''
-        id: change
+      # Each changed file is checked on its own: every listed version stays
+      # as it was, and the new ones are listed for the build.
+      - name: Check the changes
+        if: steps.changed.outputs.any == 'true'
         env:
-          ID: ${{ steps.changed.outputs.id }}
           BASE: ${{ github.base_ref }}
         run: |
-          if git cat-file -e "origin/$BASE:plugins/$ID.toml" 2> /dev/null; then
-            git show "origin/$BASE:plugins/$ID.toml" > "$RUNNER_TEMP/old.toml"
-            otty-plugin-registry check-change --id "$ID" --new "plugins/$ID.toml" \
-              --old "$RUNNER_TEMP/old.toml" > "$RUNNER_TEMP/new-versions"
-          else
-            otty-plugin-registry check-change --id "$ID" --new "plugins/$ID.toml" \
-              > "$RUNNER_TEMP/new-versions"
-          fi
+          : > "$RUNNER_TEMP/new-versions"
+          while read -r id; do
+            if git cat-file -e "origin/$BASE:plugins/$id.toml" 2> /dev/null; then
+              git show "origin/$BASE:plugins/$id.toml" > "$RUNNER_TEMP/old.toml"
+              otty-plugin-registry check-change --id "$id" --new "plugins/$id.toml" \
+                --old "$RUNNER_TEMP/old.toml" >> "$RUNNER_TEMP/new-versions"
+            else
+              otty-plugin-registry check-change --id "$id" --new "plugins/$id.toml" \
+                >> "$RUNNER_TEMP/new-versions"
+            fi
+          done < "$RUNNER_TEMP/ids"
           cat "$RUNNER_TEMP/new-versions"
 
       - name: Build the new versions
-        if: steps.changed.outputs.id != ''
+        if: steps.changed.outputs.any == 'true'
         run: |
           while read -r id version commit repository previous; do
             scripts/build-version.sh "$id" "$version" "$commit" "$repository" \
