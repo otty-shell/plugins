@@ -6,9 +6,10 @@
 #    <id>-v<version> as a draft, attaches the files, SHA256SUMS and
 #    CONTRACTS, then publishes it. Immutable releases are on, so neither
 #    the files nor the tag can change after that.
-# 3. pages: builds registry.json from plugins/*.toml and the SHA256SUMS
-#    and CONTRACTS of every published release, and deploys it to GitHub
-#    Pages, only after the releases, so it never names a missing file.
+# 3. pages: builds registry.json from plugins/*.toml and the SHA256SUMS,
+#    CONTRACTS and manifest (for the icon) of every published release,
+#    and deploys it to GitHub Pages, only after the releases, so it never
+#    names a missing file.
 name: Publish
 
 on:
@@ -24,7 +25,7 @@ concurrency:
 
 env:
   # The OTTY commit whose otty-plugin-registry the registry uses.
-  OTTY_REV: 4cd5e1a62cc882f095a8b6acfce8378607ba4dbb
+  OTTY_REV: 8cc4d6ef73ded5ad28b763847e95d2e20e064f09
   DOWNLOAD: https://github.com/${{ github.repository }}/releases/download
 
 jobs:
@@ -139,7 +140,8 @@ jobs:
             --json tagName,isDraft --jq '.[] | select(.isDraft | not) | .tagName' \
           | while read -r tag; do
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
-              --pattern SHA256SUMS --pattern CONTRACTS --dir "releases/$tag"
+              --pattern SHA256SUMS --pattern CONTRACTS --pattern otty-plugin.toml \
+              --dir "releases/$tag"
           done
           otty-plugin-registry index --plugins plugins --releases releases \
             --download "$DOWNLOAD" --out site/registry.json
