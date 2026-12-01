@@ -59,8 +59,8 @@ the release `<id>-v<version>` with the manifest, the `.wasm`, the icons,
 <https://otty-shell.github.io/plugins/registry.json>.
 
 The checks and the build of `registry.json` are the tool
-`otty-plugin-registry` of OTTY (`crates/plugins/registry`), pinned by
-`OTTY_REV` in the workflows.
+`otty-plugin-registry` of OTTY (`crates/plugins/registry`), installed from
+OTTY's `main` branch.
 
 ## Settings this repository needs
 

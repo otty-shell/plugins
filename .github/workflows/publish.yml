@@ -24,8 +24,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The OTTY commit whose otty-plugin-registry the registry uses.
-  OTTY_REV: 8cc4d6ef73ded5ad28b763847e95d2e20e064f09
   DOWNLOAD: https://github.com/${{ github.repository }}/releases/download
 
 jobs:
@@ -38,14 +36,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # The tool comes from OTTY's main branch; the commit it is at now
+      # names the cached copy, so a new commit installs it again.
+      - name: Find the commit of OTTY's main
+        id: otty
+        run: echo "rev=$(git ls-remote https://github.com/otty-shell/otty refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: tool
         with:
           path: ~/.cargo/bin/otty-plugin-registry
-          key: otty-plugin-registry-${{ env.OTTY_REV }}
+          key: otty-plugin-registry-${{ steps.otty.outputs.rev }}
 
       - name: Install otty-plugin-registry
         if: steps.tool.outputs.cache-hit != 'true'
+        env:
+          OTTY_REV: ${{ steps.otty.outputs.rev }}
         run: scripts/install-tool.sh
 
       - name: Find the versions with no release
@@ -121,14 +127,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # The tool comes from OTTY's main branch; the commit it is at now
+      # names the cached copy, so a new commit installs it again.
+      - name: Find the commit of OTTY's main
+        id: otty
+        run: echo "rev=$(git ls-remote https://github.com/otty-shell/otty refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: tool
         with:
           path: ~/.cargo/bin/otty-plugin-registry
-          key: otty-plugin-registry-${{ env.OTTY_REV }}
+          key: otty-plugin-registry-${{ steps.otty.outputs.rev }}
 
       - name: Install otty-plugin-registry
         if: steps.tool.outputs.cache-hit != 'true'
+        env:
+          OTTY_REV: ${{ steps.otty.outputs.rev }}
         run: scripts/install-tool.sh
 
       - name: Build registry.json
