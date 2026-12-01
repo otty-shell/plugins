@@ -1,0 +1,7 @@
+name = "Anthropic"
+description = "Claude Code and Anthropic accounts in OTTY."
+repository = "https://github.com/otty-shell/anthropic-plugin"
+
+[[versions]]
+version = "0.1.0"
+commit = "895d6e68fe8f35de8167c4576ad505f1735eff91"
