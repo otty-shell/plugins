@@ -1,0 +1,7 @@
+name = "OpenAI"
+description = "Codex, ChatGPT and OpenAI accounts in OTTY."
+repository = "https://github.com/otty-shell/openai-plugin"
+
+[[versions]]
+version = "0.1.0"
+commit = "3a1c099be7edb7abfe80ac77d635215fa7d15743"

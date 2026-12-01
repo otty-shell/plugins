@@ -1,0 +1,7 @@
+name = "OpenCode"
+description = "OpenCode sessions and usage in OTTY."
+repository = "https://github.com/otty-shell/opencode-plugin"
+
+[[versions]]
+version = "0.1.0"
+commit = "712a80176e158d2eb610a1d1eff3dd971a0f8ff9"
