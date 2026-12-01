@@ -24,7 +24,7 @@ concurrency:
 
 env:
   # The OTTY commit whose otty-plugin-registry the registry uses.
-  OTTY_REV: 8a8a0c4d6a2b2b97c2d07a3e694be4e7a7df37e6
+  OTTY_REV: 4cd5e1a62cc882f095a8b6acfce8378607ba4dbb
   DOWNLOAD: https://github.com/${{ github.repository }}/releases/download
 
 jobs:
