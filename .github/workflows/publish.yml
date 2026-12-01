@@ -6,9 +6,10 @@
 #    <id>-v<version> as a draft, attaches the files, SHA256SUMS and
 #    CONTRACTS, then publishes it. Immutable releases are on, so neither
 #    the files nor the tag can change after that.
-# 3. pages: builds registry.json from plugins/*.toml and the SHA256SUMS
-#    and CONTRACTS of every published release, and deploys it to GitHub
-#    Pages, only after the releases, so it never names a missing file.
+# 3. pages: builds registry.json from plugins/*.toml and the SHA256SUMS,
+#    CONTRACTS and manifest (for the icon) of every published release,
+#    and deploys it to GitHub Pages, only after the releases, so it never
+#    names a missing file.
 name: Publish
 
 on:
@@ -139,7 +140,8 @@ jobs:
             --json tagName,isDraft --jq '.[] | select(.isDraft | not) | .tagName' \
           | while read -r tag; do
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
-              --pattern SHA256SUMS --pattern CONTRACTS --dir "releases/$tag"
+              --pattern SHA256SUMS --pattern CONTRACTS --pattern otty-plugin.toml \
+              --dir "releases/$tag"
           done
           otty-plugin-registry index --plugins plugins --releases releases \
             --download "$DOWNLOAD" --out site/registry.json
