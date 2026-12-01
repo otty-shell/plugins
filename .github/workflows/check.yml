@@ -16,7 +16,7 @@ permissions:
 
 env:
   # The OTTY commit whose otty-plugin-registry the registry uses.
-  OTTY_REV: 4cd5e1a62cc882f095a8b6acfce8378607ba4dbb
+  OTTY_REV: 8cc4d6ef73ded5ad28b763847e95d2e20e064f09
 
 jobs:
   check:
